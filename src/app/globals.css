@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+@theme {
+  --color-warm-ivory: #FAF7F2;
+  --color-soft-beige: #F3EFE6;
+  --color-forest-green: #5E7A68;
+  --color-sage-green: #A8B59F;
+  --color-muted-olive: #A9B388;
+  --color-soft-mint: #D2E3C8;
+  --color-deep-charcoal: #2F3B33;
+
+  --font-serif: var(--font-playfair-display), serif;
+  --font-sans: var(--font-inter), sans-serif;
+}
+
+:root {
+  --background: #FAF7F2;
+  --foreground: #2F3B33;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+/* Glassmorphism helpers */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 8px 32px 0 rgba(94, 122, 104, 0.06);
+}
+
+.glass-panel-dark {
+  background: rgba(47, 59, 51, 0.04);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(94, 122, 104, 0.1);
+}
+
+/* Smooth Scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #FAF7F2;
+}
+::-webkit-scrollbar-thumb {
+  background: #A8B59F;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #5E7A68;
+}
+
+/* Abstract Organic Floating Shapes Animation */
+@keyframes float-slow {
+  0% {
+    transform: translate(0px, 0px) scale(1) rotate(0deg);
+  }
+  33% {
+    transform: translate(30px, -50px) scale(1.1) rotate(120deg);
+  }
+  66% {
+    transform: translate(-20px, 20px) scale(0.95) rotate(240deg);
+  }
+  100% {
+    transform: translate(0px, 0px) scale(1) rotate(360deg);
+  }
+}
+
+@keyframes float-reverse {
+  0% {
+    transform: translate(0px, 0px) scale(1) rotate(360deg);
+  }
+  33% {
+    transform: translate(-30px, 40px) scale(0.9) rotate(240deg);
+  }
+  66% {
+    transform: translate(20px, -20px) scale(1.05) rotate(120deg);
+  }
+  100% {
+    transform: translate(0px, 0px) scale(1) rotate(0deg);
+  }
+}
+
+.animate-float-1 {
+  animation: float-slow 25s infinite ease-in-out;
+}
+
+.animate-float-2 {
+  animation: float-reverse 30s infinite ease-in-out;
+}
+
+.animate-float-3 {
+  animation: float-slow 35s infinite ease-in-out 5s;
+}
