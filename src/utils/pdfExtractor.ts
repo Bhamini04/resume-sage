@@ -15,7 +15,7 @@ export async function extractTextFromPdf(file: File): Promise<string> {
   }
 
   // pdfjs-dist dynamic import: use the legacy entry for Next/Turbopack compatibility
-  const pdfjs = await import("pdfjs-dist/legacy/build/pdf");
+  const pdfjs: any = await import("pdfjs-dist/build/pdf");
 
   // Configure worker (Vercel-safe: uses public CDN worker)
   const pdfjsVersion = (pdfjs as any).version || "3.11.174";
