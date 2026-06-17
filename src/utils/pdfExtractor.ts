@@ -1,59 +1,71 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 /**
- * Extracts all text content page-by-page from an uploaded PDF file in the browser.
- * Cleans duplicate whitespaces and normalizes the text layout.
- * Runs completely client-side.
+ * Extracts all text content page-by-page from an uploaded PDF file.
+ *
+ * Notes:
+ * - pdfjs-dist must be loaded client-side only.
+ * - Keep this file free of top-level imports of pdfjs-dist.
  */
+
 export async function extractTextFromPdf(file: File): Promise<string> {
-  // Guard to ensure PDF.js never executes or imports during SSR/prerender
+  // Prevent execution during SSR/build
   if (typeof window === "undefined") {
-    throw new Error("PDF text extraction is only supported on the client-side.");
+    throw new Error("PDF processing is only available in the browser.");
   }
 
-  try {
-    // Dynamically load pdfjs-dist only inside the client-side browser context
-    const pdfjs = await import("pdfjs-dist");
-    
-    // Set version-matched worker CDN path for client-side processing
-    const pdfjsVersion = pdfjs.version || '3.11.174';
-    pdfjs.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsVersion}/pdf.worker.min.js`;
+  // pdfjs-dist dynamic import: use the legacy entry for Next/Turbopack compatibility
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf");
 
+  // Configure worker (Vercel-safe: uses public CDN worker)
+  const pdfjsVersion = (pdfjs as any).version || "3.11.174";
+  (pdfjs as any).GlobalWorkerOptions.workerSrc =
+    `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsVersion}/pdf.worker.min.js`;
+
+  try {
     const arrayBuffer = await file.arrayBuffer();
-    const loadingTask = pdfjs.getDocument({ data: arrayBuffer });
+
+    const loadingTask = (pdfjs as any).getDocument({
+      data: arrayBuffer,
+    });
+
     const pdf = await loadingTask.promise;
-    
-    let extractedText = '';
-    
-    for (let i = 1; i <= pdf.numPages; i++) {
-      const page = await pdf.getPage(i);
+
+    let extractedText = "";
+
+    for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+      const page = await pdf.getPage(pageNum);
+
       const textContent = await page.getTextContent();
-      
-      const pageText = textContent.items
-        .map((item: any) => {
-          if (item && typeof item.str === 'string') {
-            return item.str;
-          }
-          return '';
+
+      const pageText = (textContent.items as any[])
+        .map((item) => {
+          if (item && typeof item.str === "string") return item.str;
+          return "";
         })
-        .join(' ');
-        
-      extractedText += pageText + ' \n';
+        .join(" ");
+
+      extractedText += pageText + " ";
     }
-    
-    // Clean and normalize text: replace all whitespace variants with a single space
-    const cleanedText = extractedText
-      .replace(/\s+/g, ' ')
-      .trim();
-      
+
+    const cleanedText = extractedText.replace(/\s+/g, " ").trim();
+
     if (!cleanedText) {
-      throw new Error("This PDF seems to be scanned or contains no readable text layers.");
+      throw new Error(
+        "This PDF seems to be scanned or contains no readable text layers."
+      );
     }
-    
+
     return cleanedText;
   } catch (error: unknown) {
     console.error("PDF Extraction Error:", error);
-    const msg = error instanceof Error ? error.message : "Failed to extract text from PDF. The file may be corrupt or secured.";
-    throw new Error(msg);
+
+    const message =
+      error instanceof Error
+        ? error.message
+        : "Failed to extract text from PDF. The file may be corrupt, scanned, or password protected.";
+
+    throw new Error(message);
   }
 }
+
